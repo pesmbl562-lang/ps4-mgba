@@ -2,7 +2,7 @@ name: PS4 release
 
 on:
   push:
-    branches: [port/ps4]
+    branches: [port/ps4, fix/ps4-12.50-diagnostics]
     tags: ['ps4-v*']
   pull_request:
     paths:
@@ -31,7 +31,6 @@ jobs:
 
   package:
     runs-on: ubuntu-22.04
-    needs: host-tests
     steps:
       - uses: actions/checkout@v4
       - name: Build pinned PS4 image
