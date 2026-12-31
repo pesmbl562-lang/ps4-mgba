@@ -3,7 +3,7 @@ FROM ubuntu:20.04 AS tools
 ARG DEBIAN_FRONTEND=noninteractive
 ARG SHADERC_COMMIT=d5f08ae5c5a9a45165578445cbd0f9adf0223448
 ARG PSBC_COMMIT=e21e69960f387121428521988237744f6111f13f
-ARG OPENGNM_COMMIT=e442acdb6de57962fa336f09c10d34cac0df8a71
+ARG OPENGNM_COMMIT=1d6a44c278a640d66a5cbeed30220d030d5b453f
 ARG VULKAN_HEADERS_COMMIT=8c2683390a4b10c0483e3b531555dfb841e2cd84
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -32,7 +32,7 @@ RUN git clone https://github.com/bizkut/psbc.git && \
 
 FROM openorbisofficial/toolchain@sha256:f752d09f9d3227c729ee069f29a05450bd8fa4ef5e785c0929ab8479f7dc4e64
 
-ARG OPENGNM_COMMIT=e442acdb6de57962fa336f09c10d34cac0df8a71
+ARG OPENGNM_COMMIT=1d6a44c278a640d66a5cbeed30220d030d5b453f
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates cmake git make ninja-build python3 \
 	&& rm -rf /var/lib/apt/lists/*
