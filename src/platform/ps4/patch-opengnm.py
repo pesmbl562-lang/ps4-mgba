@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Apply OpenOrbis function-pointer compatibility adjustments to OpenGNM."""
 from pathlib import Path
-import re
 
 source_path = Path("/opt/opengnm/src/driver_orbis.c")
 if not source_path.is_file():
@@ -9,25 +8,20 @@ if not source_path.is_file():
 
 source = source_path.read_text()
 
-changes = [
-    (
-        r"int result = sceKernelGetModuleList\\(\\s*modules,\\s*uasize\\(modules\\),\\s*&available\\s*\\);",
-        "int result = ((int(*)(OrbisKernelModule*, size_t, size_t*))\\n\\t    sceKernelGetModuleList)(modules, uasize(modules), &available);",
-        "sceKernelGetModuleList",
-    ),
-    (
-        r"if \\(sceKernelGetModuleInfo\\(modules\\[i\\], &info\\) != 0\\) \\{",
-        "if (((int(*)(OrbisKernelModule, OrbisKernelModuleInfo*))\\n\\t\\t    sceKernelGetModuleInfo)(modules[i], &info) != 0) {",
-        "sceKernelGetModuleInfo",
-    ),
-]
+old_module_list = "int result = sceKernelGetModuleList(\n\t    modules, uasize(modules), &available\n\t);"
+new_module_list = "int result = ((int(*)(OrbisKernelModule*, size_t, size_t*))sceKernelGetModuleList)(modules, uasize(modules), &available);"
+old_module_info = "if (sceKernelGetModuleInfo(modules[i], &info) != 0) {"
+new_module_info = "if (((int(*)(OrbisKernelModule, OrbisKernelModuleInfo*))sceKernelGetModuleInfo)(modules[i], &info) != 0) {"
 
-for pattern, replacement, label in changes:
-    source, count = re.subn(pattern, lambda _match: replacement, source)
-    if count != 2:
-        raise SystemExit(
-            f"Expected exactly two {label} calls in OpenGNM Orbis source; found {count}"
-        )
+count_list = source.count(old_module_list)
+count_info = source.count(old_module_info)
+if count_list != 2 or count_info != 2:
+    raise SystemExit(
+        f"Unexpected OpenGNM source layout: GetModuleList={count_list}, "
+        f"GetModuleInfo={count_info}; expected two of each"
+    )
 
+source = source.replace(old_module_list, new_module_list)
+source = source.replace(old_module_info, new_module_info)
 source_path.write_text(source)
-print("Applied OpenGNM Orbis compatibility adjustments to both call sites.")
+print("Patched both OpenGNM Orbis kernel-query call sites.")
