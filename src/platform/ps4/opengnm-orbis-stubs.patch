@@ -1,24 +1,13 @@
 diff --git a/src/driver_orbis.c b/src/driver_orbis.c
 --- a/src/driver_orbis.c
 +++ b/src/driver_orbis.c
-@@ -116,10 +116,9 @@ static void* resolvegnmdriversym(const char* name) {
- 	OrbisKernelModule modules[128];
- 	size_t available = 0;
+@@ -119,3 +119,2 @@
 -	int result = sceKernelGetModuleList(
 -	    modules, uasize(modules), &available
 -	);
 +	int result = ((int(*)(OrbisKernelModule*, size_t, size_t*))
 +	    sceKernelGetModuleList)(modules, uasize(modules), &available);
- 	if (result != 0) {
- 		submitlogi("module list failed", result);
- 		return NULL;
-@@ -137,7 +136,8 @@ static void* resolvegnmdriversym(const char* name) {
- 	for (size_t i = 0; i < count; i += 1) {
- 		OrbisKernelModuleInfo info;
- 		memset(&info, 0, sizeof(info));
- 		info.size = sizeof(info);
+@@ -140,1 +139,2 @@
 -		if (sceKernelGetModuleInfo(modules[i], &info) != 0) {
 +		if (((int(*)(OrbisKernelModule, OrbisKernelModuleInfo*))
 +		    sceKernelGetModuleInfo)(modules[i], &info) != 0) {
- 			continue;
- 		}
