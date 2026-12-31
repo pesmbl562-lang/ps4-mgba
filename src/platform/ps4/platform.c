@@ -8,8 +8,12 @@
 #include <stdio.h>
 
 void mPS4HardwareTrace(const char* message, bool reset) {
-	(void) message;
-	(void) reset;
+	FILE* file = fopen("/data/mgba/hardware.log", reset ? "w" : "a");
+	if (!file) {
+		return;
+	}
+	fprintf(file, "%s\n", message ? message : "(null)");
+	fclose(file);
 }
 
 struct mPS4Rect mPS4OutputRect(uint32_t sourceWidth, uint32_t sourceHeight,

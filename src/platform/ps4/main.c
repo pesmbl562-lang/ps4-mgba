@@ -447,13 +447,23 @@ static bool prepareWritableTree(void) {
 }
 
 static void startupLog(const char* message, const char* mode) {
-	UNUSED(message);
-	UNUSED(mode);
+	static const char* const path = "/data/mgba/startup.log";
+	FILE* file = fopen(path, mode);
+	if (!file) {
+		return;
+	}
+	fprintf(file, "%s\n", message ? message : "(null)");
+	fclose(file);
 }
 
 int main(void) {
-	if (!prepareWritableTree()) return 1;
-	startupLog("mGBA PS4 frontend starting", "w");
+	if (!makeDirectory("/data/mgba")) return 1;
+	startupLog("mGBA PS4 startup begin", "w");
+	if (!prepareWritableTree()) {
+		startupLog("startup failed: could not create writable data directories", "a");
+		return 1;
+	}
+	startupLog("mGBA PS4 frontend starting", "a");
 	startupLog("mgba-ps4: build marker native_pacer_telemetry_v16", "a");
 	startupLog("main: before renderer create", "a");
 	if (!mPS4RendererCreate(&s_renderer)) {
