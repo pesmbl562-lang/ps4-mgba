@@ -2,7 +2,7 @@ name: PS4 release
 
 on:
   push:
-    branches: [port/ps4, fix/ps4-12.50-diagnostics]
+    branches: [port/ps4, fix/ps4-12.50-diagnostics, master]
     tags: ['ps4-v*']
   pull_request:
     paths:
