@@ -71,10 +71,10 @@ COPY src/platform/ps4/create-gp4 /lib/OpenOrbisSDK/bin/linux/create-gp4
 RUN chmod +x /lib/OpenOrbisSDK/bin/linux/create-gp4
 COPY --from=tools /usr/local/bin/glslc /usr/local/bin/glslc
 COPY --from=tools /usr/local/bin/psbc /usr/local/bin/psbc
-COPY src/platform/ps4/opengnm-orbis-stubs.patch /tmp/opengnm-orbis-stubs.patch
+COPY src/platform/ps4/patch-opengnm.py /tmp/patch-opengnm.py
 RUN git clone https://github.com/bizkut/OpenGNM.git /opt/opengnm && \
 	cd /opt/opengnm && git checkout "${OPENGNM_COMMIT}" && \
-	git apply /tmp/opengnm-orbis-stubs.patch
+	python3 /tmp/patch-opengnm.py
 RUN useradd --create-home --shell /bin/bash mgba && mkdir -p /home/mgba/src && \
 	chown -R mgba:mgba /home/mgba /opt/opengnm
 USER mgba
