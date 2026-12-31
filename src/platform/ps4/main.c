@@ -447,8 +447,13 @@ static bool prepareWritableTree(void) {
 }
 
 static void startupLog(const char* message, const char* mode) {
-	UNUSED(message);
-	UNUSED(mode);
+	static const char* const path = "/data/mgba/startup.log";
+	FILE* file = fopen(path, mode);
+	if (!file) {
+		return;
+	}
+	fprintf(file, "%s\\n", message ? message : "(null)");
+	fclose(file);
 }
 
 int main(void) {
